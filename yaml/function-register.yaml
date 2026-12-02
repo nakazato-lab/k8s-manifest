@@ -82,7 +82,7 @@ metadata:
   namespace: ndn
   annotations:
     argocd.argoproj.io/sync-wave: '1'
-  name: function-register-compress-image-d0ee00f970c6
+  name: function-register-compress-image-9aace6769a6b
 spec:
   backoffLimit: 2
   activeDeadlineSeconds: 180
@@ -135,7 +135,7 @@ spec:
             from PIL import Image
 
 
-            def execute(input_bytes, args):
+            def main(input_bytes, args):
                 output = io.BytesIO()
                 with Image.open(io.BytesIO(input_bytes)) as image:
                     image.save(output, format='PNG', optimize=True)
@@ -1111,86 +1111,6 @@ metadata:
   namespace: ndn
   annotations:
     argocd.argoproj.io/sync-wave: '1'
-  name: function-register-ten-x-c81a8bb155ee
-spec:
-  backoffLimit: 2
-  activeDeadlineSeconds: 180
-  template:
-    metadata:
-      labels:
-        app: function-register
-    spec:
-      restartPolicy: Never
-      topologySpreadConstraints:
-      - maxSkew: 1
-        topologyKey: kubernetes.io/hostname
-        whenUnsatisfiable: ScheduleAnyway
-        labelSelector:
-          matchLabels:
-            app: function-register
-      initContainers:
-      - name: nfd-address
-        image: ghcr.io/nakazato-lab/ndn-dhcp/ndn-dhcp-client:latest
-        imagePullPolicy: Always
-        env:
-        - name: NODE_NAME
-          valueFrom:
-            fieldRef:
-              fieldPath: spec.nodeName
-        volumeMounts:
-        - name: nfd-endpoint
-          mountPath: /etc/ndn-config
-      containers:
-      - name: registerer
-        image: ghcr.io/nakazato-lab/function-utils/ndn-function-registerer:latest
-        imagePullPolicy: Always
-        command:
-        - python
-        - -u
-        - /app/register.py
-        env:
-        - name: NFD_CONFIG_PATH
-          value: /etc/ndn-config/ADDRESS
-        - name: NFD_NAME_PATH
-          value: /etc/ndn-config/ROUTER_NAME
-        - name: FUNCTION_NAME
-          value: ten_x
-        - name: FUNCTION_RUNTIME
-          value: python
-        - name: FUNCTION_CODE
-          value: |
-            import sys
-
-            arg0 = int(sys.argv[1])
-            print(arg0 * 10)
-        - name: FUNCTION_REQUIREMENTS
-          value: '[]'
-        - name: FUNCTION_PREFERENCE_CPU
-          value: medium
-        - name: FUNCTION_PREFERENCE_MEMORY
-          value: medium
-        - name: FUNCTION_PREFERENCE_BANDWIDTH
-          value: medium
-        - name: MANAGER_REGISTER_NAME
-          value: /Manager/register
-        - name: OTEL_SERVICE_NAME
-          value: registerer
-        - name: OTEL_EXPORTER_OTLP_ENDPOINT
-          value: http://jaeger.jaeger.svc.cluster.local:4318
-        volumeMounts:
-        - name: nfd-endpoint
-          mountPath: /etc/ndn-config
-          readOnly: true
-      volumes:
-      - name: nfd-endpoint
-        emptyDir: {}
----
-apiVersion: batch/v1
-kind: Job
-metadata:
-  namespace: ndn
-  annotations:
-    argocd.argoproj.io/sync-wave: '1'
   name: function-register-test-fail-81e82d8b0c0d
 spec:
   backoffLimit: 2
@@ -1257,6 +1177,74 @@ spec:
           value: registerer
         - name: OTEL_EXPORTER_OTLP_ENDPOINT
           value: http://jaeger.jaeger.svc.cluster.local:4318
+        volumeMounts:
+        - name: nfd-endpoint
+          mountPath: /etc/ndn-config
+          readOnly: true
+      volumes:
+      - name: nfd-endpoint
+        emptyDir: {}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  namespace: ndn
+  annotations:
+    argocd.argoproj.io/sync-wave: '1'
+  name: function-delete-ten-x-c81a8bb155ee
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels:
+        app: function-register
+    spec:
+      restartPolicy: Never
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app: function-register
+      initContainers:
+      - name: nfd-address
+        image: ghcr.io/nakazato-lab/ndn-dhcp/ndn-dhcp-client:latest
+        imagePullPolicy: Always
+        env:
+        - name: NODE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+        volumeMounts:
+        - name: nfd-endpoint
+          mountPath: /etc/ndn-config
+      containers:
+      - name: registerer
+        image: ghcr.io/nakazato-lab/function-utils/ndn-function-registerer:latest
+        imagePullPolicy: Always
+        command:
+        - python
+        - -u
+        - /app/register.py
+        env:
+        - name: NFD_CONFIG_PATH
+          value: /etc/ndn-config/ADDRESS
+        - name: NFD_NAME_PATH
+          value: /etc/ndn-config/ROUTER_NAME
+        - name: FUNCTION_NAME
+          value: ten_x
+        - name: FUNCTION_RUNTIME
+          value: python
+        - name: MANAGER_REGISTER_NAME
+          value: /Manager/register
+        - name: OTEL_SERVICE_NAME
+          value: registerer
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://jaeger.jaeger.svc.cluster.local:4318
+        - name: FUNCTION_OPERATION
+          value: DELETE
         volumeMounts:
         - name: nfd-endpoint
           mountPath: /etc/ndn-config
