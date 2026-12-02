@@ -276,7 +276,7 @@ metadata:
   namespace: ndn
   annotations:
     argocd.argoproj.io/sync-wave: '1'
-  name: function-register-rename-city-to-kanji-4e7d2ce70724
+  name: function-register-rename-city-to-kanji-29665a33da42
 spec:
   backoffLimit: 2
   activeDeadlineSeconds: 180
@@ -830,7 +830,7 @@ spec:
         - name: FUNCTION_PREFERENCE_CPU
           value: medium
         - name: FUNCTION_PREFERENCE_MEMORY
-          value: medium
+          value: low
         - name: FUNCTION_PREFERENCE_BANDWIDTH
           value: medium
         - name: MANAGER_REGISTER_NAME
