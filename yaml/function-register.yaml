@@ -853,7 +853,7 @@ metadata:
   namespace: ndn
   annotations:
     argocd.argoproj.io/sync-wave: '1'
-  name: function-register-rename-to-kanji-65e396fc2c7e
+  name: function-register-rename-to-kanji-7de25b23eb6b
 spec:
   backoffLimit: 2
   activeDeadlineSeconds: 180
@@ -913,7 +913,7 @@ spec:
         - name: FUNCTION_PREFERENCE_CPU
           value: medium
         - name: FUNCTION_PREFERENCE_MEMORY
-          value: medium
+          value: high
         - name: FUNCTION_PREFERENCE_BANDWIDTH
           value: medium
         - name: MANAGER_REGISTER_NAME
