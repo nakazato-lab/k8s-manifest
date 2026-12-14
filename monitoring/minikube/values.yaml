@@ -1,0 +1,3 @@
+# The NDN Spy DaemonSet already runs node-exporter on host port 9100.
+nodeExporter:
+  enabled: false
